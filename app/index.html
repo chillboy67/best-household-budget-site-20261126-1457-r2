@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nest Egg — Household Budget Planner</title>
+<meta name="description" content="Nest Egg is a household budget planner that runs entirely offline: plan the month, track every transaction, and watch savings goals grow.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30"><path d="M16 3C9 9 4 13 4 19a12 12 0 0 0 24 0c0-6-5-10-12-16z" fill="#2f6b4f"/><path d="M16 9c-4 4-7 6.5-7 10a7 7 0 0 0 14 0c0-3.5-3-6-7-10z" fill="#f4ead8"/><circle cx="16" cy="19" r="2.6" fill="#c96f3f"/></svg>
+      </span>
+      <span class="brand-name">Nest Egg</span>
+      <span class="brand-sub">Household Budget Planner</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#/" data-nav="overview">Overview</a>
+      <a href="#/planner" data-nav="planner">Planner</a>
+      <a href="#/transactions" data-nav="transactions">Transactions</a>
+      <a href="#/goals" data-nav="goals">Goals</a>
+      <a href="#/year" data-nav="year">Year</a>
+    </nav>
+    <p class="month-label" id="monthLabel">November 2026</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- OVERVIEW -->
+  <section id="view-overview" class="view">
+    <h1>November at a glance</h1>
+    <p class="lede">Take-home pay <strong id="ovIncome">$5,850</strong> · <span id="ovDay">26</span> of 30 days in · every dollar below is real and editable in the Planner.</p>
+    <div class="cards" id="ovCards"></div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>Where November's money went</h2>
+        <p class="hint">Spending so far, by category. Savings are moved on payday and shown separately.</p>
+        <div class="donut-wrap">
+          <div id="ovDonut"></div>
+          <ul class="legend" id="ovLegend"></ul>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Budget left per category</h2>
+        <p class="hint">Planned vs spent. A full bar means the category is done for the month.</p>
+        <div id="ovBars"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>Biggest spends this month</h2>
+        <ol class="biglist" id="ovBig"></ol>
+      </div>
+      <div class="panel">
+        <h2>Coming up</h2>
+        <ul class="bills" id="ovBills"></ul>
+        <p class="hint">Bills are reminders only — nothing here charges you anything.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANNER -->
+  <section id="view-planner" class="view" hidden>
+    <h1>Plan November</h1>
+    <p class="lede">Set what each category may cost. The gauge shows how the plan splits across needs, wants and savings — the 50/30/20 rule, bent to fit this household.</p>
+    <div class="panel">
+      <label class="income-row">Monthly take-home pay
+        <span class="money-input">$ <input id="plIncome" type="number" min="0" step="10" value="5850"></span>
+      </label>
+      <div id="plGauge"></div>
+      <p class="gauge-note" id="plGaugeNote"></p>
+    </div>
+    <div class="panel">
+      <h2>Category budgets</h2>
+      <div id="plRows"></div>
+      <div class="planner-total">
+        <span>Planned total</span><strong id="plTotal">$0</strong>
+        <span>Left unassigned</span><strong id="plLeft">$0</strong>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="plSave" type="button">Save plan</button>
+        <button class="btn" id="plReset" type="button">Reset to sample plan</button>
+        <span class="saved-note" id="plSaved" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRANSACTIONS -->
+  <section id="view-transactions" class="view" hidden>
+    <h1>Transactions</h1>
+    <p class="lede"><span id="txCount">0</span> transactions in November · balance after spending: <strong id="txBalance">$0</strong> of <strong id="txIncome">$5,850</strong> take-home.</p>
+    <div class="panel">
+      <div class="tx-tools">
+        <label>Category
+          <select id="txFilter">
+            <option value="">All categories</option>
+          </select>
+        </label>
+        <label>Search
+          <input id="txSearch" type="search" placeholder="e.g. groceries, cinema…">
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table class="tx-table">
+          <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th><th><span class="sr">Delete</span></th></tr></thead>
+          <tbody id="txBody"></tbody>
+          <tfoot><tr><td colspan="3">Total spent in November</td><td class="num" id="txTotal">$0</td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <p class="empty-note" id="txEmpty" hidden>No transactions match that filter.</p>
+    </div>
+    <div class="panel">
+      <h2>Add a transaction</h2>
+      <form id="txForm" class="tx-form">
+        <label>Date <input name="date" type="date" value="2026-11-26" required></label>
+        <label>Description <input name="desc" type="text" maxlength="60" placeholder="e.g. Weekly shop" required></label>
+        <label>Category <select name="cat" id="txCat"></select></label>
+        <label>Amount <span class="money-input">$ <input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></span></label>
+        <button class="btn primary" type="submit">Add transaction</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- GOALS -->
+  <section id="view-goals" class="view" hidden>
+    <h1>Savings goals</h1>
+    <p class="lede">Every payday, <strong>$1,700</strong> moves out of the spending account before anything else can touch it. Total saved across goals: <strong id="glTotal">$0</strong>.</p>
+    <div class="goal-grid" id="goalGrid"></div>
+    <div class="panel">
+      <h2>How the $1,700 splits each month</h2>
+      <div id="glSplit"></div>
+    </div>
+  </section>
+
+  <!-- YEAR -->
+  <section id="view-year" class="view" hidden>
+    <h1>The year so far</h1>
+    <p class="lede">Take-home pay against spending, month by month. November is still open — its bar only counts spending up to today.</p>
+    <div class="panel">
+      <h2>Income vs spending</h2>
+      <div id="yrChart"></div>
+      <p class="hint">Dark bars are take-home pay ($5,850 every month). Light bars are spending, savings excluded. November is partial.</p>
+    </div>
+    <div class="panel">
+      <h2>Saved each month</h2>
+      <div class="table-wrap">
+        <table class="tx-table">
+          <thead><tr><th>Month</th><th class="num">Saved</th><th class="num">Savings rate</th></tr></thead>
+          <tbody id="yrTable"></tbody>
+          <tfoot><tr><td>Saved in 2026 so far</td><td class="num" id="yrSavedTotal">$0</td><td class="num" id="yrRateTotal">—</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><strong>Nest Egg</strong> — a household budget planner that runs entirely offline, from its own files. No accounts, no tracking, no network requests. Figures show a sample household; change them in the Planner and they are yours, saved in this browser only.</p>
+    <p class="foot-nav"><a href="#/">Overview</a> · <a href="#/planner">Planner</a> · <a href="#/transactions">Transactions</a> · <a href="#/goals">Goals</a> · <a href="#/year">Year</a></p>
+  </div>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
